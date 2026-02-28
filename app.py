@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -10,9 +11,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.decomposition import PCA
 
-# =============================
 # Page Config
-# =============================
 st.set_page_config(
     page_title="High-Dimensional Data Behaviour Visualizer",
     page_icon="🧠",
@@ -26,16 +25,12 @@ plt.rcParams.update({
     "figure.facecolor": "none",
     "axes.facecolor": "none"
 })
-
 np.random.seed(42)
 
-# =========================================================
 # 🎨 PREMIUM UI STYLING
-# =========================================================
 st.markdown("""
 <style>
 
-/* ===== MAIN TITLE ===== */
 .premium-title {
     font-size: 42px;
     font-weight: 800;
@@ -45,14 +40,12 @@ st.markdown("""
     margin-bottom: 0.15em;
 }
 
-/* ===== SUBTITLE ===== */
 .premium-subtitle {
     font-size: 17px;
     color: #8b949e;
     margin-bottom: 0.6em;
 }
 
-/* ===== METRIC CARDS ===== */
 div[data-testid="metric-container"] {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.12);
@@ -61,7 +54,6 @@ div[data-testid="metric-container"] {
     backdrop-filter: blur(6px);
 }
 
-/* ===== SECTION CARD ===== */
 .section-card {
     background: rgba(255,255,255,0.03);
     border: 1px solid rgba(255,255,255,0.10);
@@ -70,18 +62,15 @@ div[data-testid="metric-container"] {
     margin-bottom: 14px;
 }
 
-/* ===== SIDEBAR ===== */
 section[data-testid="stSidebar"] {
     border-right: 1px solid rgba(120,120,120,0.18);
 }
 
-/* ===== TABS ===== */
 .stTabs [data-baseweb="tab"] {
     font-size: 15px;
     font-weight: 600;
 }
 
-/* ===== PLOT SPACING ===== */
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 1rem;
@@ -90,17 +79,13 @@ section[data-testid="stSidebar"] {
 </style>
 """, unsafe_allow_html=True)
 
-# =============================
 # Header
-# =============================
 st.markdown('<div class="premium-title">🧠 High-Dimensional Data Behaviour Visualizer</div>', unsafe_allow_html=True)
 st.markdown('<div class="premium-subtitle">M.Sc. Big Data Analytics Project — Curse of Dimensionality Study</div>', unsafe_allow_html=True)
 st.divider()
 
-# =========================================================
-# ================= CORE FUNCTIONS ========================
-# =========================================================
 
+# Main Function
 def generate_data(n_points, dimension):
     return np.random.rand(n_points, dimension)
 
@@ -129,9 +114,7 @@ def build_knn_graph(data, k=5):
                 G.add_edge(i, j)
     return G
 
-# =========================================================
 # Cached stats
-# =========================================================
 @st.cache_data
 def get_static_dimension_stats(dimensions):
     ratio_list, min_list, max_list, mean_list, spread_list = [], [], [], [], []
@@ -148,9 +131,7 @@ def get_static_dimension_stats(dimensions):
 
     return ratio_list, min_list, max_list, mean_list, spread_list
 
-# =========================================================
 # KNN FAILURE DEMO
-# =========================================================
 @st.cache_data
 def knn_high_dim_demo():
     dims = [2, 5, 10, 20, 50, 100, 200]
@@ -179,9 +160,7 @@ def knn_high_dim_demo():
 
     return dims, accuracies
 
-# =========================================================
 # PCA RECOVERY
-# =========================================================
 @st.cache_data
 def knn_with_pca_recovery():
     dims = [2, 5, 10, 20, 50, 100, 200]
@@ -218,11 +197,7 @@ def knn_with_pca_recovery():
 
     return dims, acc_before, acc_after
 
-# =========================================================
-# NUMERIC SUMMARY TABLE (DATA-DRIVEN)
-# =========================================================
-import pandas as pd
-
+# NUMERIC SUMMARY TABLE
 @st.cache_data
 def create_numeric_summary():
     # get distance stats for contrast
@@ -243,31 +218,23 @@ def create_numeric_summary():
 
     return pd.DataFrame(rows)
 
-# =============================
 # Sidebar
-# =============================
 st.sidebar.header("⚙️ Experiment Controls")
-
 dimension = st.sidebar.selectbox(
     "📐 Select Dimension",
     [2, 10, 50, 100, 300, 500],
     index=2
 )
-
 n_points = st.sidebar.slider("🔢 Number of Points", 100, 1000, 500)
 k_value = st.sidebar.slider("🔗 k for k-NN Graph (2D only)", 2, 10, 4)
 
-# =============================
 # Generate data
-# =============================
 data = generate_data(n_points, dimension)
 d_min, d_max, d_mean, all_dists = distance_statistics(data)
 ratio = relative_contrast(d_min, d_max)
 spread = compute_spread(data)
 
-# =============================
 # Metrics
-# =============================
 st.subheader("📊 Key Metrics")
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Min Distance", f"{d_min:.4f}")
@@ -277,9 +244,7 @@ c4.metric("Spread", f"{spread:.4f}")
 
 st.divider()
 
-# =============================
 # Tabs
-# =============================
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📈 Distance Distribution",
     "📉 Relative Contrast",
@@ -354,9 +319,7 @@ with tab6:
     ax7.legend()
     ax7.set_title("PCA Mitigates the Curse of Dimensionality")
     st.pyplot(fig7, use_container_width=True)
-# =============================
-# NUMERIC SUMMARY TABLE
-# =============================
+
 st.subheader("📊 Summary Table: Effect of Dimensionality")
 
 summary_df = create_numeric_summary()
