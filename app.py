@@ -11,7 +11,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.decomposition import PCA
 
-# Page Config
+# Page Configuration
 st.set_page_config(
     page_title="High-Dimensional Data Behaviour Visualizer",
     page_icon="🧠",
@@ -85,23 +85,29 @@ st.markdown('<div class="premium-subtitle">M.Sc. Big Data Analytics Project — 
 st.divider()
 
 
-# Main Function
+# Main Functions
+
+# Create synthetic dataset
 def generate_data(n_points, dimension):
     return np.random.rand(n_points, dimension)
-
+    
+# Compute distance between every pair of points.
 def distance_statistics(data):
     dists = pairwise_distances(data)
     dists = dists[np.triu_indices_from(dists, k=1)]
     return np.min(dists), np.max(dists), np.mean(dists), dists
 
+# Measure distance concentration
 def relative_contrast(d_min, d_max):
     if d_max == 0:
         return 0
     return (d_max - d_min) / d_max
 
+# how data spreads across dimensions
 def compute_spread(data):
     return np.mean(np.std(data, axis=0))
 
+# k-NN Graph Builder
 def build_knn_graph(data, k=5):
     nbrs = NearestNeighbors(n_neighbors=k)
     nbrs.fit(data)
@@ -116,6 +122,9 @@ def build_knn_graph(data, k=5):
 
 # Cached stats
 @st.cache_data
+
+
+# Static Dimension Stats
 def get_static_dimension_stats(dimensions):
     ratio_list, min_list, max_list, mean_list, spread_list = [], [], [], [], []
 
@@ -200,6 +209,7 @@ def knn_with_pca_recovery():
 # NUMERIC SUMMARY TABLE
 @st.cache_data
 def create_numeric_summary():
+    
     # get distance stats for contrast
     dims_static = [2, 5, 10, 20, 50, 100, 200]
     ratio_list, _, _, _, _ = get_static_dimension_stats(dims_static)
