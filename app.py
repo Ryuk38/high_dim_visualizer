@@ -14,7 +14,6 @@ from sklearn.decomposition import PCA
 # Page Configuration
 st.set_page_config(
     page_title="High-Dimensional Data Behaviour Visualizer",
-    page_icon="🧠",
     layout="wide"
 )
 
@@ -89,22 +88,27 @@ st.divider()
 
 # Create synthetic dataset
 def generate_data(n_points, dimension):
-    return np.random.rand(n_points, dimension)
+    return np.random.rand(n_points, dimension) # rows and columns
     
-# Compute distance between every pair of points.
+    
+# Compute Euclidean distance between every pair of points.
 def distance_statistics(data):
-    dists = pairwise_distances(data)
-    dists = dists[np.triu_indices_from(dists, k=1)]
+    dists = pairwise_distances(data) # Compute pairwise distances
+    dists = dists[np.triu_indices_from(dists, k=1)] # Keep only upper triangle
     return np.min(dists), np.max(dists), np.mean(dists), dists
+    
 
 # Measure distance concentration
-def relative_contrast(d_min, d_max):
+def relative_contrast(d_min, d_max): # How different the nearest and farthest distances are
     if d_max == 0:
         return 0
     return (d_max - d_min) / d_max
+# Close to 1	Distances well separated
+# Around 0.5	Moderate contrast
+# Close to 0	Distance concentration (curse)
 
-# how data spreads across dimensions
-def compute_spread(data):
+# Compute the average standard deviation across all dimensions
+def compute_spread(data): 
     return np.mean(np.std(data, axis=0))
 
 # k-NN Graph Builder
